@@ -41,7 +41,7 @@
 You can use the following keyboard shortcuts to control Play Mode:
 
 - `Ctrl + Shift + Y` → **Mark current website as done** and open the next one
-- `Ctrl + Alt + Y` → **Skip current website** without marking it as done
+- `Alt + Shift + Y` → **Skip current website** without marking it as done
 
 > These hotkeys work even without having the extension popup open.
 

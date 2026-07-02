@@ -16,7 +16,8 @@
   "description": "Navigate and track bookmarks with categories, done checkboxes, and play mode. Specialized for Daily Browser Games",
   "permissions": ["bookmarks", "storage", "tabs", "alarms"],
   "background": {
-    "scripts": ["background.js"]
+    "scripts": ["background.js"],
+    "service_worker": "background.js"
   },
   "commands": {
     "mark_done": {
@@ -27,7 +28,7 @@
     },
     "skip_game": {
       "suggested_key": {
-        "default": "Ctrl+Alt+Y"
+        "default": "Alt+Shift+Y"
       },
       "description": "Skip current game"
     }

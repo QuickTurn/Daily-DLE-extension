@@ -1,3 +1,8 @@
+// Cross-Browser: In Chrome/Brave gibt es kein browser-Objekt daher auf chrome mappen.
+if (typeof globalThis.browser === "undefined") {
+  globalThis.browser = globalThis.chrome;
+}
+
 const DEFAULT_CATEGORIES = ["Word-Game", "Geo-Game", "Music-Game", "Puzzle-Game", "Movie-Game", "Undefined", "Uncategorized"];
 const FALLBACK_CATEGORY = "Uncategorized"; // darf nie gelöscht werden
 
@@ -65,7 +70,6 @@ async function updateResetStatus() {
   }
 }
 
-// Vorhandene Kategorien in gespeicherter Reihenfolge; unbekannte hinten dran
 function getOrderedCategories(categoriesPresent) {
   const ordered = categoryOrder.filter((c) => categoriesPresent.includes(c));
   const extras = categoriesPresent.filter((c) => !categoryOrder.includes(c));
@@ -153,7 +157,6 @@ function createCategoryBlock(category, bookmarks) {
     saveCategoryStates();
   });
 
-  // Drag: Block nur draggable, solange der Griff gehalten wird.
   handle.addEventListener("mousedown", () => block.setAttribute("draggable", "true"));
   handle.addEventListener("mouseup", () => block.removeAttribute("draggable"));
 
@@ -283,7 +286,6 @@ async function loadFolder(folderId) {
   info.textContent = `Loaded ${bookmarks.length} bookmarks.`;
 }
 
-// Play Mode Sachen
 async function startPlayMode() {
   if (!currentFolderId) return;
 
@@ -343,7 +345,6 @@ async function addCategory(rawName) {
 async function deleteCategory(name) {
   if (name === FALLBACK_CATEGORY) return;
 
-  // Bookmarks dieser Kategorie zurück auf den Fallback (nichts geht verloren).
   let bookmarksChanged = false;
   for (const id of Object.keys(bookmarkData)) {
     if (bookmarkData[id].category === name) {
@@ -411,7 +412,6 @@ function renderCategoryManageList() {
   });
 }
 
-
 function showSettings() {
   document.getElementById("settingsStatus").textContent = "";
   document.getElementById("mainView").hidden = true;
@@ -422,7 +422,6 @@ function showSettings() {
 function showMain() {
   document.getElementById("settingsView").hidden = true;
   document.getElementById("mainView").hidden = false;
-  // Hauptansicht neu aufbauen, damit Dropdowns die Kategorie-Änderungen zeigen.
   if (currentFolderId) loadFolder(currentFolderId);
 }
 

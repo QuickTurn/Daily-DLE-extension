@@ -1,3 +1,7 @@
+if (typeof globalThis.browser === "undefined") {
+  globalThis.browser = globalThis.chrome;
+}
+
 async function getBookmarkById(bmId) {
   try {
     const result = await browser.bookmarks.get(bmId);
