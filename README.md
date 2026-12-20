@@ -61,6 +61,12 @@ You can use the following keyboard shortcuts to control Play Mode:
 
 ---
 
+## Building the ZIP
+
+Run `.\build.ps1` in PowerShell inside the project folder. It creates `Daily-DLE-extension-Vers-<version>.zip` next to the project folder, with `manifest.json` at the top level of the ZIP (Firefox rejects ZIPs where the files sit inside a subfolder or that contain `.git`).
+
+---
+
 ## Testing
 
 **Initial Setup:**
