@@ -89,6 +89,15 @@ body {
 }
 .btn-ghost:hover { background: rgba(255,255,255,0.06); }
 
+/* Umschalt-Button (Shuffle) */
+.btn-toggle { color: var(--muted); }
+.btn-toggle[aria-pressed="true"],
+.btn-toggle[aria-pressed="true"]:hover {
+  background: rgba(79, 211, 154, 0.15);
+  border-color: var(--success);
+  color: var(--success);
+}
+
 /* ---- Info ---- */
 .utilities { display: flex; justify-content: space-between; align-items: center; }
 .info { color: var(--muted); }

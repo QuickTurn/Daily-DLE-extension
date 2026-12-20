@@ -10,6 +10,7 @@ let currentFolderId = null;
 let bookmarkData = {};
 let categoryStates = {};
 let categoryOrder = [];
+let shuffleEnabled = false;
 
 // Merkt sich beim Bookmark-Drag, aus welcher Liste das Item kommt
 let draggedBookmarkList = null;
@@ -83,6 +84,16 @@ function sortBookmarksByOrder(bookmarks) {
     const ob = bookmarkData[b.id]?.order ?? Number.MAX_SAFE_INTEGER;
     return oa - ob;
   });
+}
+
+// Zufällige Reihenfolge (Fisher-Yates), ohne das Original zu verändern.
+function shuffleArray(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
 }
 
 // Findet das Element, vor dem das gezogene Element eingefügt werden soll.
@@ -231,7 +242,8 @@ function createBookmarkItem(bookmark) {
       category: categorySelect.value
     };
     saveBookmarkData();
-    loadFolder(currentFolderId);
+    const neighbour = li.nextElementSibling || li.previousElementSibling;
+    loadFolder(currentFolderId, neighbour?.dataset.bookmarkId);
   });
 
   handle.addEventListener("mousedown", () => li.setAttribute("draggable", "true"));
@@ -268,20 +280,34 @@ function groupBookmarksByCategory(bookmarks) {
   return grouped;
 }
 
-async function loadFolder(folderId) {
+function findBookmarkItem(bookmarkId) {
+  if (!bookmarkId) return null;
+  return [...document.querySelectorAll(".bookmark-item")].find((el) => el.dataset.bookmarkId === bookmarkId) || null;
+}
+
+// anchorId: Bookmark, das beim Neuaufbau an derselben Stelle im Fenster bleiben soll.
+async function loadFolder(folderId, anchorId = null) {
   const categoryContainer = document.getElementById("categoryContainer");
   const info = document.getElementById("info");
 
-  categoryContainer.innerHTML = "";
   const bookmarks = await getBookmarksFromFolder(folderId);
   const grouped = groupBookmarksByCategory(bookmarks);
 
   const ordered = getOrderedCategories(Object.keys(grouped));
-  ordered.forEach((category) => {
-    const sorted = sortBookmarksByOrder(grouped[category]);
-    const block = createCategoryBlock(category, sorted);
-    categoryContainer.appendChild(block);
-  });
+  const blocks = ordered.map((category) => createCategoryBlock(category, sortBookmarksByOrder(grouped[category])));
+
+  const scroller = document.scrollingElement;
+  const scrollTop = scroller.scrollTop;
+  const anchorTop = findBookmarkItem(anchorId)?.getBoundingClientRect().top;
+
+  categoryContainer.replaceChildren(...blocks);
+
+  // Scroll-Position wiederherstellen und Verschiebungen oberhalb des Ankers ausgleichen
+  scroller.scrollTop = scrollTop;
+  const newAnchor = findBookmarkItem(anchorId);
+  if (newAnchor && anchorTop !== undefined) {
+    scroller.scrollTop += newAnchor.getBoundingClientRect().top - anchorTop;
+  }
 
   info.textContent = `Loaded ${bookmarks.length} bookmarks.`;
 }
@@ -295,7 +321,7 @@ async function startPlayMode() {
   const grouped = groupBookmarksByCategory(allBookmarks);
   const ordered = getOrderedCategories(Object.keys(grouped));
 
-  const toPlay = [];
+  let toPlay = [];
   ordered.forEach((cat) => {
     if (categoryStates[cat]?.enabled !== true) return;
     const sorted = sortBookmarksByOrder(grouped[cat]);
@@ -305,6 +331,10 @@ async function startPlayMode() {
       toPlay.push(bm);
     });
   });
+
+  if (shuffleEnabled) {
+    toPlay = shuffleArray(toPlay);
+  }
 
   await browser.storage.local.set({
     playState: {
@@ -317,6 +347,16 @@ async function startPlayMode() {
   if (toPlay.length > 0) {
     await browser.tabs.create({ url: toPlay[0].url });
   }
+}
+
+function renderShuffleButton() {
+  document.getElementById("shuffleBtn").setAttribute("aria-pressed", String(shuffleEnabled));
+}
+
+async function toggleShuffle() {
+  shuffleEnabled = !shuffleEnabled;
+  renderShuffleButton();
+  await browser.storage.local.set({ shuffleEnabled });
 }
 
 async function addCategory(rawName) {
@@ -476,8 +516,10 @@ async function populateFolderSelect() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   await reloadStorageState();
-  const { lastFolderId } = await browser.storage.local.get("lastFolderId");
-  currentFolderId = lastFolderId || null;
+  const stored = await browser.storage.local.get(["lastFolderId", "shuffleEnabled"]);
+  currentFolderId = stored.lastFolderId || null;
+  shuffleEnabled = stored.shuffleEnabled === true;
+  renderShuffleButton();
 
   await initializeCategoryOrder();
   await initializeCategoryStates();
@@ -515,6 +557,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   startPlayBtn.addEventListener("click", startPlayMode);
+  document.getElementById("shuffleBtn").addEventListener("click", toggleShuffle);
 
   document.getElementById("openSettingsBtn").addEventListener("click", showSettings);
   document.getElementById("backBtn").addEventListener("click", showMain);
