@@ -14,6 +14,9 @@
 - **Play Mode (in your category order)**  
   Automatically opens all enabled, not-yet-done websites in sequence using your chosen hotkeys. Play Mode now follows **your** arrangement: it goes category by category in the order you set, and within each category in the order you arranged the bookmarks. So e.g. all your Music games play back-to-back instead of being interrupted by whatever order they happen to sit in the bookmark folder. Your current progress is remembered, and already-done sites are skipped.
 
+- **Shuffle**  
+  Turn on **🔀 Shuffle** to play in random order. All not-yet-done games from your enabled categories are mixed together, so with only Geo and Music enabled you might get Geo → Music → Geo → Geo → Music. The order is reshuffled every time you hit **▶ Start**, your saved arrangement stays untouched, and the setting is remembered.
+
 - **Categories**  
   Assign a category to each bookmark via the dropdown next to it. The extension ships with these defaults:
   - `Word-Game`, `Geo-Game`, `Music-Game`, `Puzzle-Game`, `Movie-Game`, `Undefined`, `Uncategorized`  
@@ -53,7 +56,8 @@ You can use the following keyboard shortcuts to control Play Mode:
 2. Pick your bookmark folder from the dropdown.
 3. Assign categories to your bookmarks, then drag categories and bookmarks into the order you like.
 4. (Optional) Click **✎ Edit Categories** to add or remove categories.
-5. Hit **▶ Start** and play through your games with the hotkeys.
+5. (Optional) Turn on **🔀 Shuffle** to play the enabled categories in random order.
+6. Hit **▶ Start** and play through your games with the hotkeys.
 
 ---
 
@@ -88,6 +92,11 @@ You can use the following keyboard shortcuts to control Play Mode:
 3. Press `Ctrl+Shift+Y` → Current bookmark is marked as done, next one opens
 4. Press `Ctrl+Shift+Y` again → Navigate to the next bookmark
 5. Close all tabs and click "▶ Start" again → Only unmarked bookmarks should open
+
+**Shuffle Testing:**
+1. Enable only two categories with several games each and turn on **🔀 Shuffle**
+2. Click "▶ Start" and step through with the hotkeys → games from both categories appear mixed, each exactly once
+3. Turn Shuffle off and start again → games open in your arranged order
 
 **Daily Reset Testing:**
 - The "Done Today" flags reset automatically at 00:00 UTC
