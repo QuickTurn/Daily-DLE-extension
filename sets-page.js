@@ -76,8 +76,12 @@ async function handleImport() {
 
   importBtn.disabled = true;
   try {
-    const { added, existing, newCategories } = await DleSets.importSet(pendingSet, folderId);
-    let text = `${added} hinzugefügt, ${existing} bereits vorhanden.`;
+    const overwriteCategories = document.getElementById("overwriteCategories").checked;
+    const { added, existing, changed, differing, newCategories } = await DleSets.importSet(pendingSet, folderId, { overwriteCategories });
+    let text = `${added} hinzugefügt, ${existing} bereits vorhanden`;
+    if (changed) text += ` (${changed} ${changed === 1 ? "Kategorie" : "Kategorien"} geändert)`;
+    if (differing) text += ` (${differing} mit anderer Kategorie im Set, nicht geändert)`;
+    text += ".";
     if (newCategories.length) text += ` Neue Kategorien: ${newCategories.join(", ")}.`;
     setStatus("importStatus", text, "ok");
     // Popup soll beim nächsten Öffnen diesen Ordner zeigen
@@ -107,8 +111,13 @@ async function handleExport() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   const params = new URLSearchParams(location.search);
-  const stored = await browser.storage.local.get("lastFolderId");
+  const stored = await browser.storage.local.get(["lastFolderId", "overwriteCategories"]);
   await populateFolders(params.get("folder") || stored.lastFolderId);
+
+  // Letzte Wahl merken, Standard: überschreiben
+  const overwriteBox = document.getElementById("overwriteCategories");
+  overwriteBox.checked = stored.overwriteCategories !== false;
+  overwriteBox.addEventListener("change", () => browser.storage.local.set({ overwriteCategories: overwriteBox.checked }));
 
   document.getElementById("folderSelect").addEventListener("change", updateExportName);
   document.getElementById("setFileInput").addEventListener("change", handleFileChosen);

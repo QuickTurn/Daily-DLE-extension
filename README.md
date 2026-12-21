@@ -37,7 +37,8 @@
 - **Share Sets (Export / Import)**  
   Share your list of daily sites, including their categories and order, as a small JSON file:
   - **⬇ Set exportieren** (popup footer) saves all sites of the selected folder as `<folder>.dle-set.json`. Only title, URL and category are stored, no "done today" status.
-  - **⬆ Set importieren** opens a separate tab (file pickers close the popup in Firefox). Pick the target folder and a set file: missing categories are created (existing ones are matched case-insensitively), every site becomes a bookmark in that folder, and URLs that are already in the folder are not duplicated but just assigned to the set's category. You'll see a summary like "5 hinzugefügt, 2 bereits vorhanden". Invalid files (wrong version, missing URLs, non-http(s) links) are rejected without changing anything.
+  - **⬆ Set importieren** opens a separate tab (file pickers close the popup in Firefox). Pick the target folder and a set file: missing categories are created (existing ones are matched case-insensitively), every site becomes a bookmark in that folder, and URLs that are already in the folder are not duplicated. Duplicates are detected by the exact URL, not by domain (`x.com/mahjong` and `x.com/chess` are different sites).
+  - The checkbox **Kategorien vorhandener Lesezeichen überschreiben** (on by default, the last choice is remembered) decides what happens to those existing bookmarks: **on** = they get the set's category, **off** = they stay completely unchanged and only new sites are added. You'll see a summary like "5 hinzugefügt, 2 bereits vorhanden (1 Kategorie geändert)" or, with the box off, "… (1 mit anderer Kategorie im Set, nicht geändert)". Invalid files (wrong version, missing URLs, non-http(s) links) are rejected without changing anything.
   - A ready-made example lives in [`sets/daily-dle-starter-pack.json`](sets/daily-dle-starter-pack.json).
 
   Set file format:
@@ -128,6 +129,7 @@ Run `.\build.ps1` in PowerShell inside the project folder. It creates `Daily-DLE
 2. Create an empty bookmark folder, click **⬆ Set importieren**, choose the empty folder and the exported file → "N hinzugefügt, 0 bereits vorhanden".
 3. Open the popup on the new folder → same sites, same categories, same order.
 4. Import the same file again → "0 hinzugefügt, N bereits vorhanden", no duplicate bookmarks.
+5. Change a site's category in the popup, untick **Kategorien vorhandener Lesezeichen überschreiben** and import again → "… (1 mit anderer Kategorie im Set, nicht geändert)", the category stays. Tick it and import again → "(1 Kategorie geändert)".
 
 **Daily Reset Testing:**
 - The "Done Today" flags reset automatically at 00:00 UTC

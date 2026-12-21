@@ -21,8 +21,12 @@
 
     <section class="page-panel">
       <h2 class="page-heading">⬆ Set importieren</h2>
-      <p class="hint">Wähle eine Set-Datei (<code>.json</code>). Fehlende Kategorien werden angelegt, jede Seite wird als Lesezeichen im gewählten Ordner gespeichert. Seiten, die dort schon liegen, werden nicht doppelt angelegt, sondern nur der Kategorie zugeordnet.</p>
+      <p class="hint">Wähle eine Set-Datei (<code>.json</code>). Fehlende Kategorien werden angelegt, jede Seite wird als Lesezeichen im gewählten Ordner gespeichert. Seiten, die dort schon liegen (gleiche URL), werden nicht doppelt angelegt; ob sie die Kategorie aus dem Set bekommen, legst du mit dem Häkchen fest.</p>
       <input id="setFileInput" type="file" accept=".json,application/json" class="select" />
+      <label class="option-row" title="AN: Seiten, die schon im Ordner liegen, bekommen die Kategorie aus dem Set. AUS: Sie bleiben unverändert, nur neue Seiten werden angelegt.">
+        <input id="overwriteCategories" type="checkbox" checked />
+        <span>Kategorien vorhandener Lesezeichen überschreiben</span>
+      </label>
       <div id="setPreview" class="settings-status"></div>
       <button id="importBtn" class="btn btn-primary" disabled>Importieren</button>
       <div id="importStatus" class="settings-status"></div>

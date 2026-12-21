@@ -153,23 +153,43 @@ const DleSets = (() => {
   }
 
   // Importiert ein geprüftes Set in den Ordner folderId.
-  // Rückgabe: { added, existing, newCategories }
-  async function importSet(set, folderId) {
+  // options.overwriteCategories (Standard true): Lesezeichen, deren URL schon im
+  // Ordner liegt, bekommen die Kategorie aus dem Set. Bei false bleiben sie
+  // komplett unverändert, es werden nur neue Seiten angelegt.
+  // Duplikate werden nur über die exakte (normalisierte) URL erkannt, nicht über die Domain.
+  // Rückgabe: { added, existing, changed, differing, newCategories }
+  //   changed:   vorhandene Lesezeichen, deren Kategorie geändert wurde
+  //   differing: vorhandene Lesezeichen mit anderer Kategorie im Set, nicht geändert
+  async function importSet(set, folderId, { overwriteCategories = true } = {}) {
     const stored = await browser.storage.local.get(["bookmarkData", "categoryStates", "categoryOrder"]);
     const bookmarkData = stored.bookmarkData || {};
     const categoryStates = stored.categoryStates || {};
     const categoryOrder = stored.categoryOrder && stored.categoryOrder.length ? stored.categoryOrder : [FALLBACK];
     if (!categoryOrder.includes(FALLBACK)) categoryOrder.push(FALLBACK);
 
+    // Vorhandene URLs im Ordner (inkl. Unterordner) erkennen
+    const folderBookmarks = await collectFolderBookmarks(folderId);
+    const existingByUrl = new Map();
+    folderBookmarks.forEach((bm) => {
+      const url = normalizeUrl(bm.url);
+      if (url && !existingByUrl.has(url)) existingByUrl.set(url, bm);
+    });
+
     // Kategorien auflösen: Groß-/Kleinschreibung ignorieren wie in addCategory().
     // Neue Kategorien so einfügen, dass die Reihenfolge des Sets erhalten bleibt:
     // hinter die vorherige Set-Kategorie, sonst vor die nächste vorhandene,
     // sonst vor "Uncategorized".
-    const findExisting = (name) => categoryOrder.find((c) => c.toLowerCase() === name.toLowerCase());
+    const lower = (name) => name.toLowerCase();
+    const findExisting = (name) => categoryOrder.find((c) => lower(c) === lower(name));
     const setCategories = [];
     [...set.categories, ...set.sites.map((s) => s.category)].forEach((name) => {
-      if (!setCategories.some((c) => c.toLowerCase() === name.toLowerCase())) setCategories.push(name);
+      if (!setCategories.some((c) => lower(c) === lower(name))) setCategories.push(name);
     });
+
+    // Ohne Überschreiben keine Kategorien anlegen, die nur vorhandene Lesezeichen bekämen.
+    const neededByNewSites = new Set(set.sites.filter((s) => !existingByUrl.has(s.url)).map((s) => lower(s.category)));
+    const onlyForExisting = (name) =>
+      !overwriteCategories && set.sites.some((s) => lower(s.category) === lower(name)) && !neededByNewSites.has(lower(name));
 
     const newCategories = [];
     let previous = null;
@@ -179,6 +199,7 @@ const DleSets = (() => {
         previous = found;
         return;
       }
+      if (onlyForExisting(name)) return;
       let insertAt;
       if (previous && previous !== FALLBACK) {
         insertAt = categoryOrder.indexOf(previous) + 1;
@@ -191,24 +212,18 @@ const DleSets = (() => {
       newCategories.push(name);
       previous = name;
     });
-    const sites = set.sites.map((s) => ({ ...s, category: findExisting(s.category) }));
-
-    // Vorhandene URLs im Ordner (inkl. Unterordner) erkennen
-    const folderBookmarks = await collectFolderBookmarks(folderId);
-    const existingByUrl = new Map();
-    folderBookmarks.forEach((bm) => {
-      const url = normalizeUrl(bm.url);
-      if (url && !existingByUrl.has(url)) existingByUrl.set(url, bm);
-    });
+    const sites = set.sites.map((s) => ({ ...s, category: findExisting(s.category) || s.category }));
 
     // Neue Seiten hinter die vorhandenen Einträge der Kategorie hängen.
     // Vorhandene Lesezeichen ohne order-Wert (nie per Drag sortiert) stehen im
-    // Popup hinten; damit neue Seiten nicht davor rutschen, bekommen alle
-    // vorhandenen Einträge der Kategorie zuerst ihre angezeigte Position als order.
+    // Popup hinten; damit neue Seiten nicht davor rutschen, bekommen die
+    // vorhandenen Einträge einer Kategorie, in die etwas Neues kommt, zuerst
+    // ihre angezeigte Position als order.
+    const targetCategories = new Set(sites.filter((s) => !existingByUrl.has(s.url)).map((s) => s.category));
     const existingByCategory = {};
     folderBookmarks.forEach((bm) => {
       const cat = bookmarkData[bm.id]?.category || FALLBACK;
-      (existingByCategory[cat] = existingByCategory[cat] || []).push(bm);
+      if (targetCategories.has(cat)) (existingByCategory[cat] = existingByCategory[cat] || []).push(bm);
     });
     const nextOrder = {};
     Object.entries(existingByCategory).forEach(([cat, list]) => {
@@ -222,11 +237,22 @@ const DleSets = (() => {
 
     let added = 0;
     let existing = 0;
+    let changed = 0;
+    let differing = 0;
+    const createdNow = new Set(); // dieselbe URL mehrfach im Set: nur der erste Eintrag zählt
     for (const site of sites) {
       const found = existingByUrl.get(site.url);
       if (found) {
-        bookmarkData[found.id] = { ...bookmarkData[found.id], category: site.category };
         existing++;
+        if (createdNow.has(site.url)) continue;
+        if ((bookmarkData[found.id]?.category || FALLBACK) !== site.category) {
+          if (overwriteCategories) {
+            bookmarkData[found.id] = { ...bookmarkData[found.id], category: site.category };
+            changed++;
+          } else {
+            differing++;
+          }
+        }
         continue;
       }
       const created = await browser.bookmarks.create({ parentId: folderId, title: site.title, url: site.url });
@@ -234,11 +260,12 @@ const DleSets = (() => {
       nextOrder[site.category] = order + 1;
       bookmarkData[created.id] = { category: site.category, order };
       existingByUrl.set(site.url, created);
+      createdNow.add(site.url);
       added++;
     }
 
     await browser.storage.local.set({ bookmarkData, categoryStates, categoryOrder });
-    return { added, existing, newCategories };
+    return { added, existing, changed, differing, newCategories };
   }
 
   return { FORMAT_VERSION, normalizeUrl, buildSet, downloadSet, parseSet, importSet };

@@ -376,4 +376,12 @@ body.page {
   margin: 0;
 }
 .page-panel .btn { align-self: flex-start; }
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.option-row input { margin: 0; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
