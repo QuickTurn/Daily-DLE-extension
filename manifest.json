@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Daily-DLE's Navigator",
-  "version": "2.1",
+  "version": "2.2",
   "browser_specific_settings": {
     "gecko": {
       "id": "daily-dle-navigator@example.com",
@@ -14,7 +14,7 @@
     "128": "icons/icon128.png"
   },
   "description": "Navigate and track bookmarks with categories, done checkboxes, and play mode. Specialized for Daily Browser Games",
-  "permissions": ["bookmarks", "storage", "tabs", "alarms"],
+  "permissions": ["bookmarks", "storage", "alarms"],
   "background": {
     "scripts": ["background.js"],
     "service_worker": "background.js"
