@@ -194,18 +194,30 @@ const DleSets = (() => {
     const sites = set.sites.map((s) => ({ ...s, category: findExisting(s.category) }));
 
     // Vorhandene URLs im Ordner (inkl. Unterordner) erkennen
+    const folderBookmarks = await collectFolderBookmarks(folderId);
     const existingByUrl = new Map();
-    (await collectFolderBookmarks(folderId)).forEach((bm) => {
+    folderBookmarks.forEach((bm) => {
       const url = normalizeUrl(bm.url);
       if (url && !existingByUrl.has(url)) existingByUrl.set(url, bm);
     });
 
-    // Neue Seiten hinter die bereits sortierten Einträge der Kategorie hängen
+    // Neue Seiten hinter die vorhandenen Einträge der Kategorie hängen.
+    // Vorhandene Lesezeichen ohne order-Wert (nie per Drag sortiert) stehen im
+    // Popup hinten; damit neue Seiten nicht davor rutschen, bekommen alle
+    // vorhandenen Einträge der Kategorie zuerst ihre angezeigte Position als order.
+    const existingByCategory = {};
+    folderBookmarks.forEach((bm) => {
+      const cat = bookmarkData[bm.id]?.category || FALLBACK;
+      (existingByCategory[cat] = existingByCategory[cat] || []).push(bm);
+    });
     const nextOrder = {};
-    existingByUrl.forEach((bm) => {
-      const data = bookmarkData[bm.id] || {};
-      const cat = data.category || FALLBACK;
-      if (typeof data.order === "number") nextOrder[cat] = Math.max(nextOrder[cat] ?? 0, data.order + 1);
+    Object.entries(existingByCategory).forEach(([cat, list]) => {
+      if (list.some((bm) => typeof bookmarkData[bm.id]?.order !== "number")) {
+        orderBookmarks(list, bookmarkData, [cat])[0].bookmarks.forEach((bm, idx) => {
+          bookmarkData[bm.id] = { ...bookmarkData[bm.id], order: idx };
+        });
+      }
+      nextOrder[cat] = Math.max(...list.map((bm) => bookmarkData[bm.id].order + 1));
     });
 
     let added = 0;
