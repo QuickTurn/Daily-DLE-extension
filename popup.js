@@ -359,6 +359,31 @@ async function toggleShuffle() {
   await browser.storage.local.set({ shuffleEnabled });
 }
 
+async function exportCurrentSet() {
+  const info = document.getElementById("info");
+  if (!currentFolderId) {
+    info.textContent = "Bitte zuerst einen Ordner wählen.";
+    return;
+  }
+  const folderSelect = document.getElementById("folderSelect");
+  const folderName = folderSelect.selectedOptions[0]?.textContent || "Daily Set";
+  const set = await DleSets.buildSet(currentFolderId, folderName);
+  if (set.sites.length === 0) {
+    info.textContent = "Der Ordner enthält keine Seiten zum Exportieren.";
+    return;
+  }
+  DleSets.downloadSet(set);
+  info.textContent = `${set.sites.length} Seiten exportiert.`;
+}
+
+// Import läuft auf einer eigenen Seite, weil sich das Popup (v.a. in Firefox)
+// beim Öffnen des Datei-Dialogs schließt.
+async function openImportPage() {
+  const url = browser.runtime.getURL(`sets.html?folder=${encodeURIComponent(currentFolderId || "")}`);
+  await browser.tabs.create({ url });
+  window.close();
+}
+
 async function addCategory(rawName) {
   const status = document.getElementById("settingsStatus");
   const name = rawName.trim();
@@ -558,6 +583,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   startPlayBtn.addEventListener("click", startPlayMode);
   document.getElementById("shuffleBtn").addEventListener("click", toggleShuffle);
+  document.getElementById("exportSetBtn").addEventListener("click", exportCurrentSet);
+  document.getElementById("importSetBtn").addEventListener("click", openImportPage);
 
   document.getElementById("openSettingsBtn").addEventListener("click", showSettings);
   document.getElementById("backBtn").addEventListener("click", showMain);

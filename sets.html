@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="color-scheme" content="dark light">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Games – Sets</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="page">
+
+  <div id="setsView">
+    <header class="topbar">
+      <h1 class="app-title">Sets importieren &amp; exportieren</h1>
+    </header>
+
+    <section class="page-panel">
+      <label class="page-label" for="folderSelect">Lesezeichen-Ordner</label>
+      <select id="folderSelect" class="select"></select>
+    </section>
+
+    <section class="page-panel">
+      <h2 class="page-heading">⬆ Set importieren</h2>
+      <p class="hint">Wähle eine Set-Datei (<code>.json</code>). Fehlende Kategorien werden angelegt, jede Seite wird als Lesezeichen im gewählten Ordner gespeichert. Seiten, die dort schon liegen (gleiche URL), werden nicht doppelt angelegt; ob sie die Kategorie aus dem Set bekommen, legst du mit dem Häkchen fest.</p>
+      <input id="setFileInput" type="file" accept=".json,application/json" class="select" />
+      <label class="option-row" title="AN: Seiten, die schon im Ordner liegen, bekommen die Kategorie aus dem Set. AUS: Sie bleiben unverändert, nur neue Seiten werden angelegt.">
+        <input id="overwriteCategories" type="checkbox" checked />
+        <span>Kategorien vorhandener Lesezeichen überschreiben</span>
+      </label>
+      <div id="setPreview" class="settings-status"></div>
+      <button id="importBtn" class="btn btn-primary" disabled>Importieren</button>
+      <div id="importStatus" class="settings-status"></div>
+    </section>
+
+    <section class="page-panel">
+      <h2 class="page-heading">⬇ Set exportieren</h2>
+      <p class="hint">Speichert die Seiten des gewählten Ordners mit Kategorien und Reihenfolge – ohne „heute erledigt“-Status.</p>
+      <input id="setNameInput" class="select" type="text" placeholder="Name des Sets" maxlength="80" />
+      <button id="exportBtn" class="btn btn-ghost">Exportieren</button>
+      <div id="exportStatus" class="settings-status"></div>
+    </section>
+  </div>
+
+  <script src="sets.js"></script>
+  <script src="sets-page.js"></script>
+</body>
+</html>
