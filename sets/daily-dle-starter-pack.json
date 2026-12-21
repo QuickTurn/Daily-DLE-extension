@@ -1,0 +1,19 @@
+{
+  "name": "Daily DLE Starter Pack",
+  "version": 1,
+  "categories": ["Word-Game", "Geo-Game", "Music-Game", "Puzzle-Game", "Movie-Game"],
+  "sites": [
+    { "title": "Wordle", "url": "https://www.nytimes.com/games/wordle/index.html", "category": "Word-Game" },
+    { "title": "Connections", "url": "https://www.nytimes.com/games/connections", "category": "Word-Game" },
+    { "title": "Quordle", "url": "https://www.merriam-webster.com/games/quordle/", "category": "Word-Game" },
+    { "title": "Contexto", "url": "https://contexto.me/", "category": "Word-Game" },
+    { "title": "Waffle", "url": "https://wafflegame.net/", "category": "Word-Game" },
+    { "title": "Worldle", "url": "https://worldle.teuteuf.fr/", "category": "Geo-Game" },
+    { "title": "Globle", "url": "https://globle-game.com/", "category": "Geo-Game" },
+    { "title": "Travle", "url": "https://travle.earth/", "category": "Geo-Game" },
+    { "title": "Tradle", "url": "https://oec.world/en/games/tradle", "category": "Geo-Game" },
+    { "title": "Bandle", "url": "https://bandle.app/", "category": "Music-Game" },
+    { "title": "Nerdle", "url": "https://nerdlegame.com/", "category": "Puzzle-Game" },
+    { "title": "Framed", "url": "https://framed.wtf/", "category": "Movie-Game" }
+  ]
+}

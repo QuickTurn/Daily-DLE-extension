@@ -10,7 +10,7 @@ $out = Join-Path (Split-Path $PSScriptRoot -Parent) "Daily-DLE-extension-Vers-$v
 
 # git archive packt den committeten Stand mit korrekten Pfaden (Schrägstriche),
 # Compress-Archive in Windows PowerShell 5.1 nutzt Backslashes, die Firefox ablehnt.
-git archive --format=zip -o $out HEAD manifest.json background.js popup.html popup.js style.css icons LICENSE
+git archive --format=zip -o $out HEAD manifest.json background.js popup.html popup.js sets.html sets.js sets-page.js style.css icons LICENSE
 if ($LASTEXITCODE -ne 0) { throw "git archive fehlgeschlagen" }
 
 Write-Host "Erstellt: $out"

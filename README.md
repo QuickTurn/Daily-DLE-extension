@@ -34,6 +34,25 @@
   - Reorder **bookmarks within a category** to fine-tune the sequence.
   Your arrangement is saved automatically and is exactly what Play Mode uses.
 
+- **Share Sets (Export / Import)**  
+  Share your list of daily sites, including their categories and order, as a small JSON file:
+  - **⬇ Set exportieren** (popup footer) saves all sites of the selected folder as `<folder>.dle-set.json`. Only title, URL and category are stored, no "done today" status.
+  - **⬆ Set importieren** opens a separate tab (file pickers close the popup in Firefox). Pick the target folder and a set file: missing categories are created (existing ones are matched case-insensitively), every site becomes a bookmark in that folder, and URLs that are already in the folder are not duplicated but just assigned to the set's category. You'll see a summary like "5 hinzugefügt, 2 bereits vorhanden". Invalid files (wrong version, missing URLs, non-http(s) links) are rejected without changing anything.
+  - A ready-made example lives in [`sets/daily-dle-starter-pack.json`](sets/daily-dle-starter-pack.json).
+
+  Set file format:
+  ```json
+  {
+    "name": "Daily DLE Starter Pack",
+    "version": 1,
+    "categories": ["Word-Game", "Geo-Game"],
+    "sites": [
+      { "title": "Wordle", "url": "https://www.nytimes.com/games/wordle/index.html", "category": "Word-Game" }
+    ]
+  }
+  ```
+  `title` and `category` are optional (fallbacks: the URL and `Uncategorized`).
+
 - **Done Today Tracking**  
   Mark websites as "Done Today" so you know which ones you've already visited. These checkmarks reset automatically every night at **00:00 UTC**.
 
@@ -103,6 +122,12 @@ Run `.\build.ps1` in PowerShell inside the project folder. It creates `Daily-DLE
 1. Enable only two categories with several games each and turn on **🔀 Shuffle**
 2. Click "▶ Start" and step through with the hotkeys → games from both categories appear mixed, each exactly once
 3. Turn Shuffle off and start again → games open in your arranged order
+
+**Set Export/Import Testing:**
+1. Select a folder with categorized bookmarks and click **⬇ Set exportieren** → a `.dle-set.json` file is downloaded.
+2. Create an empty bookmark folder, click **⬆ Set importieren**, choose the empty folder and the exported file → "N hinzugefügt, 0 bereits vorhanden".
+3. Open the popup on the new folder → same sites, same categories, same order.
+4. Import the same file again → "0 hinzugefügt, N bereits vorhanden", no duplicate bookmarks.
 
 **Daily Reset Testing:**
 - The "Done Today" flags reset automatically at 00:00 UTC
